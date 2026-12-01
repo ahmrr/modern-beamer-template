@@ -1,0 +1,98 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeModern}[2026/11/30 Modern widescreen Beamer theme]
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage{mlmodern}
+\RequirePackage[defaultsans]{opensans}
+\RequirePackage{microtype}
+
+\mode<presentation>
+
+% Keep Open Sans for text and use MLModern for math.
+\usefonttheme[onlymath]{serif}
+
+\definecolor{SlideInk}{HTML}{18243A}
+\definecolor{SlideAccent}{HTML}{1F4B75}
+\definecolor{SlideMuted}{HTML}{657287}
+\definecolor{SlideRule}{HTML}{DCE3E9}
+
+\setbeamercolor{normal text}{fg=SlideInk,bg=white}
+\setbeamercolor{structure}{fg=SlideAccent}
+\setbeamercolor{frametitle}{fg=SlideInk,bg=white}
+\setbeamercolor{framesubtitle}{fg=SlideMuted}
+\setbeamercolor{title}{fg=SlideInk}
+\setbeamercolor{subtitle}{fg=SlideMuted}
+\setbeamercolor{author}{fg=SlideMuted}
+\setbeamercolor{institute}{fg=SlideMuted}
+\setbeamercolor{date}{fg=SlideMuted}
+\setbeamercolor{block title}{fg=SlideInk,bg=SlideRule}
+\setbeamercolor{block body}{fg=SlideInk,bg=SlideRule!35}
+\setbeamercolor{footline}{fg=SlideMuted,bg=white}
+
+\setbeamerfont{title}{size=\fontsize{21}{25}\selectfont,series=\bfseries}
+\setbeamerfont{subtitle}{size=\fontsize{15}{18}\selectfont,series=\mdseries}
+\setbeamerfont{author}{size=\large}
+\setbeamerfont{frametitle}{size=\fontsize{13}{16}\selectfont,series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\normalsize,series=\mdseries}
+\setbeamerfont{footline}{size=\scriptsize}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}[circle]
+\setbeamertemplate{itemize subitem}[circle]
+\setbeamertemplate{bibliography item}{}
+\setbeamertemplate{blocks}[default]
+\setbeamersize{text margin left=0.065\paperwidth,text margin right=0.065\paperwidth}
+
+% Place the graphic in the same centered position as the reference wordmark.
+\setbeamertemplate{titlegraphic}{%
+  \begin{beamercolorbox}[sep=8pt,center]{titlegraphic}
+    \inserttitlegraphic
+  \end{beamercolorbox}%
+}
+
+\setbeamertemplate{title page}{%
+  \vbox{}%
+  \vfill
+  \begingroup
+    \centering
+    \usebeamertemplate{title}
+    \vskip1em\par
+    \usebeamertemplate{author}
+    \usebeamertemplate{institute}
+    \ifx\insertdate\@empty\else
+      \usebeamertemplate{date}
+    \fi
+    \ifx\inserttitlegraphic\@empty\else
+      \vskip0.3em
+      \usebeamertemplate{titlegraphic}
+    \fi
+    \vskip0.5em
+  \endgroup
+  \vfill
+}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \vskip0.075\paperheight
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.065\paperwidth,rightskip=0.065\paperwidth,sep=0pt]{frametitle}
+    \insertframetitle\par
+    \vspace{-0.022\paperheight}%
+    {\color{SlideRule}\rule{0.87\paperwidth}{0.5pt}}%
+    \ifx\insertframesubtitle\@empty\else
+      \par{\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}\insertframesubtitle\par}%
+    \fi
+  \end{beamercolorbox}%
+}
+
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.035\paperwidth,rightskip=0.025\paperwidth,sep=0pt]{footline}
+    \vspace{0.03\paperheight}%
+    \hfill\insertframenumber
+    \vspace{0.008\paperheight}%
+  \end{beamercolorbox}%
+}
+
+\hypersetup{colorlinks=true,linkcolor=SlideAccent,urlcolor=SlideAccent,citecolor=SlideAccent}
+\renewcommand{\footnoterule}{}
+
+\mode<all>
