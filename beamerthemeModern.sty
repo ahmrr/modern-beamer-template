@@ -15,11 +15,14 @@
 \definecolor{SlideAccent}{HTML}{1F4B75}
 \definecolor{SlideMuted}{HTML}{657287}
 \definecolor{SlideRule}{HTML}{DCE3E9}
+\definecolor{SlideExample}{HTML}{315D59}
+\definecolor{SlideAlert}{HTML}{883F38}
 
 \setbeamercolor{normal text}{fg=SlideInk,bg=white}
 \setbeamercolor{structure}{fg=SlideAccent}
+\setbeamercolor{alerted text}{fg=SlideAlert}
+\setbeamercolor{example text}{fg=SlideExample}
 \setbeamercolor{frametitle}{fg=SlideInk,bg=white}
-\setbeamercolor{framesubtitle}{fg=SlideMuted}
 \setbeamercolor{title}{fg=SlideInk}
 \setbeamercolor{subtitle}{fg=SlideMuted}
 \setbeamercolor{author}{fg=SlideMuted}
@@ -27,21 +30,99 @@
 \setbeamercolor{date}{fg=SlideMuted}
 \setbeamercolor{block title}{fg=SlideInk,bg=SlideRule}
 \setbeamercolor{block body}{fg=SlideInk,bg=SlideRule!35}
+\setbeamercolor{block title alerted}{use=alerted text,fg=alerted text.fg,bg=SlideAlert!12!white}
+\setbeamercolor{block body alerted}{fg=SlideInk,bg=SlideAlert!4!white}
+\setbeamercolor{block title example}{use=example text,fg=example text.fg,bg=SlideExample!12!white}
+\setbeamercolor{block body example}{fg=SlideInk,bg=SlideExample!4!white}
+\setbeamercolor{statement block}{fg=SlideAccent,bg=SlideRule!38!white}
+\setbeamercolor{statement exampleblock}{use=example text,fg=example text.fg,bg=SlideExample!5!white}
 \setbeamercolor{footline}{fg=SlideMuted,bg=white}
 
 \setbeamerfont{title}{size=\fontsize{21}{25}\selectfont,series=\bfseries}
-\setbeamerfont{subtitle}{size=\fontsize{15}{18}\selectfont,series=\mdseries}
+\setbeamerfont{subtitle}{size=\fontsize{15}{18},series=\mdseries}
 \setbeamerfont{author}{size=\large}
-\setbeamerfont{frametitle}{size=\fontsize{13}{16}\selectfont,series=\bfseries}
-\setbeamerfont{framesubtitle}{size=\normalsize,series=\mdseries}
+\setbeamerfont{frametitle}{size=\fontsize{14}{17},series=\bfseries}
+\setbeamerfont{block title}{size=\small,series=\bfseries}
+\setbeamerfont{statement heading}{size=\small,series=\bfseries,shape=\upshape}
 \setbeamerfont{footline}{size=\scriptsize}
 
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{itemize item}[circle]
 \setbeamertemplate{itemize subitem}[circle]
-\setbeamertemplate{bibliography item}{}
-\setbeamertemplate{blocks}[default]
-\setbeamersize{text margin left=0.065\paperwidth,text margin right=0.065\paperwidth}
+\setbeamertemplate{bibliography item}[text]
+\newcommand*{\Modern@margin}{0.065\paperwidth}
+\newcommand*{\Modern@blockpadding}{0.4em}
+\setbeamersize{text margin left=\Modern@margin,text margin right=\Modern@margin}
+
+\newcommand*{\Modern@blockbegin}[1]{%
+  \par\medskip
+  \begin{beamercolorbox}[leftskip=\Modern@blockpadding,rightskip=\Modern@blockpadding plus 1fil,vmode]{block title#1}%
+    \vskip\Modern@blockpadding
+    \usebeamerfont*{block title#1}\strut\insertblocktitle\par
+    \vskip0.2em
+  \end{beamercolorbox}\noframebreak
+  \nointerlineskip
+  \usebeamerfont{block body#1}%
+  \begin{beamercolorbox}[leftskip=\Modern@blockpadding,rightskip=\Modern@blockpadding plus 1fil,vmode]{block body#1}%
+    \vskip\Modern@blockpadding
+    \ignorespaces
+}
+\newcommand*{\Modern@blockend}{\par\vskip\Modern@blockpadding\end{beamercolorbox}\par\smallskip}
+\setbeamertemplate{block begin}{\Modern@blockbegin{}}
+\setbeamertemplate{block alerted begin}{\Modern@blockbegin{ alerted}}
+\setbeamertemplate{block example begin}{\Modern@blockbegin{ example}}
+\setbeamertemplate{block end}{\Modern@blockend}
+\setbeamertemplate{block alerted end}{\Modern@blockend}
+\setbeamertemplate{block example end}{\Modern@blockend}
+
+\ifbeamer@blocks
+\begingroup
+\theoremstyle{plain}
+\@ifundefined{proposition}{\newtheorem{proposition}[theorem]{Proposition}}{}
+\theoremstyle{remark}
+\@ifundefined{remark}{\newtheorem*{remark}{Remark}}{}
+\endgroup
+\fi
+
+% Keep Beamer's theorem counters, labels, and overlay specifications.
+\newenvironment<>{Modern@statement}[2]{%
+  \begin{actionenv}#3%
+    \par\medskip
+    \begin{beamercolorbox}[sep=0.6em,vmode]{statement #1}%
+      {\usebeamerfont*{statement heading}\strut#2\par}%
+      \smallskip
+      \usebeamercolor[fg]{normal text}\ignorespaces
+    }{%
+    \end{beamercolorbox}%
+  \end{actionenv}%
+  \par\smallskip
+}
+
+\setbeamertemplate{theorem begin}{%
+  \begin{Modern@statement}{\inserttheoremblockenv}{%
+      \inserttheoremname\inserttheoremnumber
+      \ifx\inserttheoremaddition\@empty\else
+      \enspace{\mdseries(\inserttheoremaddition)}%
+      \fi
+    }%
+  }
+  \setbeamertemplate{theorem end}{
+\end{Modern@statement}}
+
+\newenvironment<>{Modern@proof}{%
+  \begin{actionenv}#1%
+    \par\medskip
+    \begin{beamercolorbox}[sep=\Modern@blockpadding,vmode]{proof}%
+      \noindent{\usebeamerfont*{statement heading}\usebeamercolor[fg]{structure}\insertproofname}%
+      \enspace\ignorespaces
+  }{%
+    \end{beamercolorbox}%
+  \end{actionenv}%
+}
+\setbeamertemplate{proof begin}{
+\begin{Modern@proof}}
+  \setbeamertemplate{proof end}{
+\end{Modern@proof}}
 
 % Place the graphic in the same centered position as the reference wordmark.
 \setbeamertemplate{titlegraphic}{%
@@ -54,19 +135,19 @@
   \vbox{}%
   \vfill
   \begingroup
-    \centering
-    \usebeamertemplate{title}
-    \vskip1em\par
-    \usebeamertemplate{author}
-    \usebeamertemplate{institute}
-    \ifx\insertdate\@empty\else
-      \usebeamertemplate{date}
-    \fi
-    \ifx\inserttitlegraphic\@empty\else
-      \vskip0.3em
-      \usebeamertemplate{titlegraphic}
-    \fi
-    \vskip0.5em
+  \centering
+  \usebeamertemplate{title}
+  \vskip1em\par
+  \usebeamertemplate{author}
+  \usebeamertemplate{institute}
+  \ifx\insertdate\@empty\else
+  \usebeamertemplate{date}
+  \fi
+  \ifx\inserttitlegraphic\@empty\else
+  \vskip0.3em
+  \usebeamertemplate{titlegraphic}
+  \fi
+  \vskip0.5em
   \endgroup
   \vfill
 }
@@ -74,13 +155,11 @@
 \setbeamertemplate{frametitle}{%
   \nointerlineskip
   \vskip0.075\paperheight
-  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.065\paperwidth,rightskip=0.065\paperwidth,sep=0pt]{frametitle}
-    \insertframetitle\par
-    \vspace{-0.022\paperheight}%
-    {\color{SlideRule}\rule{0.87\paperwidth}{0.5pt}}%
-    \ifx\insertframesubtitle\@empty\else
-      \par{\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}\insertframesubtitle\par}%
-    \fi
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=\Modern@margin,rightskip=\Modern@margin]{frametitle}
+    {\usebeamerfont{frametitle}\insertframetitle\par}%
+    \vskip0.45em
+    \nointerlineskip
+    \hbox{\hskip\Modern@margin\color{SlideRule}\rule{\textwidth}{0.5pt}}%
   \end{beamercolorbox}%
 }
 

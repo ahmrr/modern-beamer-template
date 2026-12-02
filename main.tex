@@ -1,11 +1,13 @@
 \documentclass[aspectratio=169,12pt]{beamer}
 \usetheme{Modern}
+\usepackage{booktabs}
+\usepackage{tikz}
 
-\title[Presentation title]{A Clear Title for\\Your Presentation}
-% \subtitle{Optional subtitle}
+\title[Why the mean minimizes squared error]{Why the mean\\minimizes squared error}
+\subtitle{The sample mean as a least-squares estimate}
 \author{Your Name}
 % \institute{Your Department}
-\date{}
+\date{Statistics Seminar}
 
 \titlegraphic{%
   \includegraphics[width=0.35\paperwidth,trim=0 35 0 35,clip]{logo/ClemsonUniversityPaw.pdf}%
@@ -13,29 +15,177 @@
 
 \begin{document}
 
-\begin{frame}
+\begin{frame}[plain,noframenumbering]
   \titlepage
 \end{frame}
 
 \begin{frame}{Overview}
-  Introduce the question or topic in one sentence.
-
-  \begin{itemize}
-    \item Give the audience the context they need.
-    \item Explain your approach.
-    \item Highlight the main result.
-  \end{itemize}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \begin{figure}
+        \centering
+        \begin{tikzpicture}[x=0.95cm,y=0.95cm]
+          \draw[SlideMuted] (1.5,0) -- (6.5,0);
+          \foreach \tick in {2,3,4,5,6} {
+            \draw[SlideMuted] (\tick,0.08) -- (\tick,-0.08)
+            node[below,text=SlideInk] {$\tick$};
+          }
+          \draw[SlideAccent,densely dashed] (4,0) -- (4,1.5)
+          node[above,text=SlideAccent] {Mean};
+          \fill[SlideAccent] (2,0.4) circle[radius=2.7pt]
+          (4,0.4) circle[radius=2.7pt] (4,0.8) circle[radius=2.7pt]
+          (6,0.4) circle[radius=2.7pt];
+        \end{tikzpicture}
+        \caption{Each dot is one observation.}
+      \end{figure}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{itemize}
+        \item Start with a sample of four values.
+        \item Compare possible centers.
+          \begin{itemize}
+            \item Measure the cost of moving away from the mean.
+          \end{itemize}
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-\begin{frame}{An equation and a takeaway}
-  The sample mean summarizes the center of a set of observations.
-  \[
-    \bar{x} = \frac{1}{n}\sum_{i=1}^n x_i
-  \]
+\section{Centering a sample}
 
-  \begin{block}{Takeaway}
-    Each observation contributes equally to the mean.
-  \end{block}
+\begin{frame}{The sample mean}
+  \begin{definition}[Arithmetic mean]
+    For observations $x_1,\ldots,x_n$ with $n\geq 1$, their mean is
+    $\displaystyle \bar{x} = \frac{1}{n}\sum_{i=1}^n x_i$.
+  \end{definition}
+
+  \begin{example}[Four observations]
+    The observations $2,4,4,6$ have mean $\bar{x}=4$. Subtracting the mean
+    from each observation gives the centered values $-2,0,0,2$.
+  \end{example}
+\end{frame}
+
+\begin{frame}{Centering makes the deviations cancel}
+  \begin{lemma}[Zero-sum deviations]\label{lem:centered}
+    The centered values satisfy $\displaystyle \sum_{i=1}^n (x_i-\bar{x}) = 0$.
+  \end{lemma}
+
+  \begin{proof}
+    Expand the sum and apply the definition of the mean.
+    \begin{equation*}
+      \sum_{i=1}^n (x_i-\bar{x}) = \sum_{i=1}^n x_i - n\bar{x} = 0. \qedhere
+    \end{equation*}
+  \end{proof}
+\end{frame}
+
+\section{Fitting a single value}
+
+\begin{frame}{Split the squared error into two terms}
+  \begin{proposition}[Squared-error decomposition]\label{prop:loss}
+    For any real $c$,
+    \[
+      L(c)=\sum_{i=1}^n (x_i-c)^2
+      =\sum_{i=1}^n (x_i-\bar{x})^2+n(c-\bar{x})^2.
+    \]
+  \end{proposition}
+
+  \begin{proof}
+    Write $x_i-c=(x_i-\bar{x})+(\bar{x}-c)$ and expand the squares.
+    The cross term vanishes by Lemma~\ref{lem:centered}.
+  \end{proof}
+\end{frame}
+
+\begin{frame}{The mean is the unique minimizer}
+  \begin{theorem}[Least-squares center]\label{thm:mean}
+    The sample mean $\bar{x}$ uniquely minimizes $L(c)$ over all real $c$.
+  \end{theorem}
+
+  \begin{proof}
+    By Proposition~\ref{prop:loss}, $L(c)-L(\bar{x})=n(c-\bar{x})^2$.
+    As $n\geq 1$, this difference is zero only at $c=\bar{x}$ and positive elsewhere.
+  \end{proof}
+
+  \begin{remark}[Mean squared error]
+    Dividing $L(c)$ by $n$ gives the mean squared error and preserves its minimizer.
+  \end{remark}
+\end{frame}
+
+\begin{frame}{How the penalty grows}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{corollary}[Shift penalty]
+        A shift $h$ adds $nh^2$ to the loss.
+      \end{corollary}
+      \begin{fact}[Symmetry]
+        Moving the same distance in either direction adds the same loss.
+      \end{fact}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{figure}
+        \centering
+        \begin{tikzpicture}[x=1cm,y=0.145cm]
+          \draw[->,SlideMuted] (-2.25,0) -- (2.35,0) node[right] {$h$};
+          \draw[->,SlideMuted] (0,0) -- (0,18) node[above] {$\Delta L$};
+          \draw[thick,SlideAccent,domain=-2:2,samples=33] plot (\x,{4*\x*\x});
+          \fill[SlideAccent] (0,0) circle[radius=1.5pt] node[below=2pt] {$0$};
+        \end{tikzpicture}
+        \caption{Excess loss $\Delta L=4h^2$ for the four observations.}
+      \end{figure}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Compare three candidate centers}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \begin{block}{Baseline loss}
+        At the mean, the four squared deviations sum to $8$.
+      \end{block}
+
+      \begin{exampleblock}{A one-unit shift}
+        Moving the center by one unit adds $4$ to the loss.
+      \end{exampleblock}
+
+      \begin{alertblock}{Loss function matters}
+        Under absolute error, any sample median minimizes the loss.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \centering
+      \begin{tabular}{@{}rr@{}}
+        \toprule
+        Center $c$ & Loss $L(c)$ \\
+        \midrule
+        $3$ & $12$ \\
+        $4$ & $8$ \\
+        $5$ & $12$ \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Update the center}
+  \begin{problem}
+    Add $9$ to the sample $2,4,4,6$. Which center now minimizes squared error?
+  \end{problem}
+
+  \begin{solution}<2->
+    The new mean is $(2+4+4+6+9)/5=5$, so Theorem~\ref{thm:mean} gives
+    the new minimizer $c=5$.
+  \end{solution}
+\end{frame}
+
+\begin{frame}{Further reading}
+  OpenStax gives worked examples of the mean and median~\cite{openstax}.
+
+  \bigskip
+  \begin{thebibliography}{9}
+    \bibitem{openstax}
+    Barbara Illowsky and Susan Dean.
+    \newblock \emph{Introductory Statistics 2e}.
+    \newblock OpenStax, \href{https://openstax.org/books/introductory-statistics-2e/pages/2-5-measures-of-the-center-of-the-data}{Section 2.5, Measures of the Center of the Data}.
+  \end{thebibliography}
 \end{frame}
 
 \end{document}
